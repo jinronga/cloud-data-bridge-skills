@@ -99,6 +99,22 @@ sources `../common-lib/`. Just keep `db-manager`, `redis-manager`, and
 
 Claude will pick up each `SKILL.md` automatically.
 
+## Development checks
+
+Run the same checks locally that CI runs:
+
+```bash
+make test
+# or directly:
+./scripts/test.sh
+```
+
+The check suite runs Bash syntax validation, error-level `shellcheck` findings
+when installed, the read-only guard tests, tunnel lifecycle tests, and provider
+command-assembly tests with fake `aws` / `gcloud` / `cloud-sql-proxy` shims.
+The provider tests do not contact cloud APIs. To tighten shellcheck locally,
+run `SHELLCHECK_FLAGS="-S warning" ./scripts/test.sh`.
+
 ## Layout
 
 ```
@@ -133,8 +149,7 @@ cloud-data-bridge/
 
 Deliberately deferred — not blockers for current use, but worth knowing:
 
-- **No `shellcheck` in CI.** All shell files pass `bash -n`, and `common-lib/tests/guards_test.sh` covers the security-critical guard code (55/55 assertions). A pre-commit hook or GitHub Action that runs `shellcheck` against `common-lib/` + each skill's `scripts/` would catch quoting/`set -u` regressions earlier.
-- **Test coverage is guards-only.** Tunnel lifecycle (`tunnel_register_and_wait`, `stop_tunnel`, port-collision handling) and provider modules (`gcp_*`, `aws_*`) have no unit tests yet — covering them would require mocking `gcloud` / `aws` (e.g. shim scripts on PATH that record argv).
+- **No real cloud integration tests.** CI uses fake cloud CLI shims and verifies command assembly, but it does not open real GCP IAP, Cloud SQL Proxy, or AWS SSM tunnels.
 - **No Azure provider.** Only `CLOUD_PROVIDER=gcp|aws`. Adding `common-lib/providers/azure.sh` (Bastion / Private Link) would be additive — no changes needed in the engines.
 - **DB engines limited to MySQL / PostgreSQL.** No MongoDB, no SQL Server, no DynamoDB. Each would need its own `lib/engine.sh` with a different read-only guard (Mongo aggregation `$out`/`$merge` stages would need careful handling).
 - **No PII-masking layer.** The output contract asks the model to flag sensitive-looking columns, but there's no automatic redaction. Add a project-specific layer on top if you need it.
