@@ -1,0 +1,17 @@
+# Local env files — never commit secrets
+.env
+.env.*
+!**/config/.env.example
+!**/config/.env.*.example
+
+# Runtime artifacts
+.tmp/
+*.pid
+*.log
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

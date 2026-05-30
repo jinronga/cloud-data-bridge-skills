@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/jinronga/.claude/**)",
+      "Read(//Users/jinronga/.claude/skills/**)"
+    ]
+  }
+}
