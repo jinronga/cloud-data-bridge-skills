@@ -67,10 +67,14 @@ load_provider_lib() {
   local cl
   cl="$(common_lib_dir)"
   case "$(cloud_provider)" in
-    # shellcheck disable=SC1091
-    gcp) source "${cl}/providers/gcp.sh" ;;
-    # shellcheck disable=SC1091
-    aws) source "${cl}/providers/aws.sh" ;;
+    gcp)
+      # shellcheck disable=SC1091
+      source "${cl}/providers/gcp.sh"
+      ;;
+    aws)
+      # shellcheck disable=SC1091
+      source "${cl}/providers/aws.sh"
+      ;;
   esac
 }
 
